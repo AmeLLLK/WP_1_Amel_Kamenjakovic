@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPI Akademija — Projekat 1</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">IPI Akademija</div>
+    <nav class="main-nav">
+      <button type="button" class="nav-link" data-view="home">Početna</button>
+      <div class="dropdown">
+        <button type="button" class="nav-link dropdown-toggle" id="funZoneBtn">
+          Student Fun Zone ▾
+        </button>
+        <div class="dropdown-menu" id="funZoneMenu">
+          <button type="button" data-view="whiteboard">Interaktivni Whiteboard</button>
+          <button type="button" data-view="visual">Visual Board</button>
+          <button type="button" data-view="kanban">Kanban Board</button>
+          <button type="button" data-view="aquarium">Akvarijum</button>
+          <button type="button" data-view="bingo">Bingo</button>
+          <button type="button" data-view="quiz">Kviz</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="main-container" id="captureArea">
+    <section id="view-home" class="view active">
+      <h1>Dobro došli na portal IPI Akademije</h1>
+      <p>Izaberite neku od aktivnosti u meniju <strong>Student Fun Zone</strong>.</p>
+    </section>
+
+    <section id="view-whiteboard" class="view board-view" data-export-pdf="true" data-mail-share="true">
+      <h2>Interaktivni Whiteboard</h2>
+      <div class="toolbar">
+        <label for="wbColor">Boja:</label>
+        <input type="color" id="wbColor" value="#1e3a5f" />
+
+        <label for="wbSize">Četka:</label>
+        <input type="range" id="wbSize" min="1" max="20" value="3" />
+
+        <button type="button" id="wbEraserBtn">Briši</button>
+        <button type="button" id="wbClearBtn">Čista ploča</button>
+        <button type="button" id="wbPngBtn">Snimi kao PNG</button>
+        <button type="button" class="shared-pdf-btn">Snimi kao PDF</button>
+        <button type="button" class="shared-mail-btn">Pošalji mailom</button>
+      </div>
+      <canvas id="wbCanvas" width="860" height="440"></canvas>
+    </section>
+
+    <section id="view-visual" class="view board-view" data-export-pdf="true" data-mail-share="true">
+      <h2>Visual Board</h2>
+      <div class="toolbar">
+        <button type="button" class="shared-pdf-btn">Snimi kao PDF</button>
+        <button type="button" class="shared-mail-btn">Pošalji mailom</button>
+      </div>
+      <p>Ovdje dodajemo kartice/slike i raspored za Visual Board.</p>
+    </section>
+
+    <section id="view-kanban" class="view board-view" data-export-pdf="true" data-mail-share="true">
+      <h2>Kanban Board</h2>
+      <div class="toolbar">
+        <button type="button" class="shared-pdf-btn">Snimi kao PDF</button>
+        <button type="button" class="shared-mail-btn">Pošalji mailom</button>
+      </div>
+      <p>Ovdje dodajemo kolone i zadatke za Kanban Board.</p>
+    </section>
+
+    <section id="view-aquarium" class="view board-view" data-export-pdf="true" data-mail-share="true">
+      <h2>Akvarijum</h2>
+      <div class="toolbar">
+        <button type="button" class="shared-pdf-btn">Snimi kao PDF</button>
+        <button type="button" class="shared-mail-btn">Pošalji mailom</button>
+      </div>
+      <p>Ovdje pravimo interaktivni akvarijum (ribe, biljke/dekoracije, pijesak, drag & drop, boja vode, PNG).</p>
+    </section>
+
+    <section id="view-bingo" class="view">
+      <h2>Bingo</h2>
+      <p>Modul Bingo (dodajemo nakon glavnih tabli i akvarijuma).</p>
+    </section>
+
+    <section id="view-quiz" class="view">
+      <h2>Kviz</h2>
+      <p>Modul Kviz (dodajemo nakon glavnih tabli i akvarijuma).</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Web programiranje — IPI Akademija Tuzla
+  </footer>
+
+  <!-- Pop-up za slanje mailom -->
+  <div id="mailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mailModalTitle">
+    <div class="modal-card">
+      <h3 id="mailModalTitle">Pošalji mailom</h3>
+      <label for="mailInput">E-mail adresa primaoca:</label>
+      <input type="email" id="mailInput" placeholder="npr. student@ipi-akademija.ba" />
+      <div class="modal-buttons">
+        <button type="button" id="mailSendBtn">Pošalji</button>
+        <button type="button" id="mailCancelBtn">Poništi</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
