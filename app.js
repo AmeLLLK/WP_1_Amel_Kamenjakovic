@@ -157,3 +157,173 @@ wbPngBtn.addEventListener("click", () => {
   a.download = "whiteboard.png";
   a.click();
 });
+// --- Visual Board logika ---
+const vbBoard = document.getElementById("vbBoard");
+const vbAddNoteBtn = document.getElementById("vbAddNoteBtn");
+const vbAddQuoteBtn = document.getElementById("vbAddQuoteBtn");
+const vbAddStickerBtn = document.getElementById("vbAddStickerBtn");
+const vbSaveBtn = document.getElementById("vbSaveBtn");
+const vbClearBtn = document.getElementById("vbClearBtn");
+
+const VB_STORAGE_KEY = "ipi_visual_board_v1";
+const vbBoje = ["#fef08a", "#fbcfe8", "#bae6fd", "#bbf7d0", "#fed7aa"];
+
+// Prilagodi putanje prema stvarnim nazivima slika u tvom folderu slika/
+const vbSlike = [
+  "slike/slika1.png",
+  "slike/slika2.png",
+  "slike/slika3.png",
+  "slike/slika4.png"
+
+];
+
+let vbBrojacBoja = 0;
+let vbIndeksSlike = 0;
+let aktivniElement = null;
+let offsetX = 0;
+let offsetY = 0;
+
+function napraviVbElement({ tip, tekst = "", slikaUrl = "", x = 30, y = 30, boja = "" }) {
+  if (!vbBoard) return;
+
+  const el = document.createElement("div");
+  el.className = `vb-item vb-${tip}`;
+  el.dataset.tip = tip;
+  el.dataset.slikaUrl = slikaUrl;
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+
+  if (tip === "note" && boja) {
+    el.style.background = boja;
+  }
+
+  const delBtn = document.createElement("button");
+  delBtn.type = "button";
+  delBtn.className = "vb-delete";
+  delBtn.title = "Ukloni";
+  delBtn.textContent = "×";
+  delBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    el.remove();
+  });
+  el.appendChild(delBtn);
+
+  if (tip === "card" && slikaUrl) {
+    const img = document.createElement("img");
+    img.src = slikaUrl;
+    img.alt = tekst || "Vizualna kartica";
+    el.appendChild(img);
+  }
+
+  const sadrzaj = document.createElement("div");
+  sadrzaj.className = "vb-editable";
+  sadrzaj.contentEditable = "true";
+  sadrzaj.textContent = tekst;
+  el.appendChild(sadrzaj);
+
+  el.addEventListener("mousedown", (e) => {
+    if (e.target === delBtn || e.target.isContentEditable) return;
+    aktivniElement = el;
+    const rect = el.getBoundingClientRect();
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+  });
+
+  vbBoard.appendChild(el);
+}
+
+document.addEventListener("mousemove", (e) => {
+  if (!aktivniElement || !vbBoard) return;
+  const boardRect = vbBoard.getBoundingClientRect();
+  const maxX = Math.max(0, vbBoard.clientWidth - aktivniElement.offsetWidth);
+  const maxY = Math.max(0, vbBoard.clientHeight - aktivniElement.offsetHeight);
+
+  let noviX = e.clientX - boardRect.left - offsetX;
+  let noviY = e.clientY - boardRect.top - offsetY;
+
+  noviX = Math.max(0, Math.min(noviX, maxX));
+  noviY = Math.max(0, Math.min(noviY, maxY));
+
+  aktivniElement.style.left = `${noviX}px`;
+  aktivniElement.style.top = `${noviY}px`;
+});
+
+document.addEventListener("mouseup", () => {
+  aktivniElement = null;
+});
+
+vbAddNoteBtn?.addEventListener("click", () => {
+  const boja = vbBoje[vbBrojacBoja % vbBoje.length];
+  vbBrojacBoja++;
+  napraviVbElement({
+    tip: "note",
+    tekst: "Nova bilješka...",
+    x: 24 + ((vbBrojacBoja * 18) % 180),
+    y: 24 + ((vbBrojacBoja * 14) % 140),
+    boja,
+  });
+});
+
+vbAddQuoteBtn?.addEventListener("click", () => {
+  napraviVbElement({
+    tip: "quote",
+    tekst: "„Upornost spaja ideju i rezultat.“",
+    x: 90,
+    y: 70,
+  });
+});
+
+vbAddStickerBtn?.addEventListener("click", () => {
+  const podrazumijevanaSlika = vbSlike[vbIndeksSlike % vbSlike.length];
+  vbIndeksSlike++;
+
+  const izbor = prompt(
+    "Unesi putanju/URL slike (ostavi kako jeste za sljedeću tvoju sliku):",
+    podrazumijevanaSlika
+  );
+  if (izbor === null) return;
+
+  const opis = prompt("Opis ili naslov kartice:", "Ideja / Inspiracija") ?? "Ideja";
+  napraviVbElement({
+    tip: "card",
+    tekst: opis,
+    slikaUrl: izbor.trim(),
+    x: 110 + ((vbIndeksSlike * 25) % 140),
+    y: 70 + ((vbIndeksSlike * 20) % 110),
+  });
+});
+
+vbSaveBtn?.addEventListener("click", () => {
+  if (!vbBoard) return;
+  const boardRect = vbBoard.getBoundingClientRect();
+  const stavke = Array.from(vbBoard.querySelectorAll(".vb-item")).map((el) => {
+    const rect = el.getBoundingClientRect();
+    return {
+      tip: el.dataset.tip,
+      slikaUrl: el.dataset.slikaUrl || "",
+      tekst: el.querySelector(".vb-editable")?.textContent || "",
+      boja: el.style.background || "",
+      x: Math.round(rect.left - boardRect.left),
+      y: Math.round(rect.top - boardRect.top),
+    };
+  });
+  localStorage.setItem(VB_STORAGE_KEY, JSON.stringify(stavke));
+  alert("Visual Board je sačuvan.");
+});
+
+vbClearBtn?.addEventListener("click", () => {
+  if (!vbBoard) return;
+  vbBoard.innerHTML = "";
+  localStorage.removeItem(VB_STORAGE_KEY);
+});
+
+(function ucitajVbIzStorage() {
+  const sacuvano = localStorage.getItem(VB_STORAGE_KEY);
+  if (!sacuvano || !vbBoard) return;
+  try {
+    const stavke = JSON.parse(sacuvano);
+    stavke.forEach((stavka) => napraviVbElement(stavka));
+  } catch (err) {
+    console.error("Greška pri učitavanju Visual Boarda:", err);
+  }
+})();

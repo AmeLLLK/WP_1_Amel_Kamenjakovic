@@ -181,3 +181,86 @@ button:hover {
   gap: 8px;
   margin-top: 6px;
 }
+.vb-board {
+  background: url("slike/pluto.png") center/cover no-repeat, #b88958;
+}
+
+.vb-board {
+  position: relative;
+  width: 100%;
+  height: 460px;
+  background: url("slike/pluto.png") center/cover no-repeat, #b88958;
+  border: 2px solid #7c532b;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.25);
+}
+
+.vb-item {
+  position: absolute;
+  min-width: 120px;
+  max-width: 220px;
+  padding: 12px 24px 12px 12px;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+  cursor: grab;
+  user-select: none;
+  z-index: 2;
+}
+
+.vb-item:active {
+  cursor: grabbing;
+  z-index: 10;
+}
+
+.vb-note {
+  background: #fef08a;
+  color: #1e293b;
+}
+
+.vb-quote {
+  background: #fff7ed;
+  color: #431407;
+  font-style: italic;
+  font-family: Georgia, serif;
+  text-align: center;
+}
+
+.vb-card {
+  background: #ffffff;
+  color: #0f172a;
+  text-align: center;
+}
+
+.vb-card img {
+  display: block;
+  max-width: 140px;
+  max-height: 110px;
+  margin: 0 auto 6px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.vb-editable {
+  outline: none;
+  min-height: 44px;
+  word-break: break-word;
+}
+
+.vb-delete {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  background: transparent;
+  color: #991b1b;
+  border: none;
+  padding: 2px 6px;
+  font-size: 1rem;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.vb-delete:hover {
+  background: rgba(153, 27, 27, 0.12);
+  color: #7f1d1d;
+}

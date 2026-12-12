@@ -56,10 +56,15 @@
     <section id="view-visual" class="view board-view" data-export-pdf="true" data-mail-share="true">
       <h2>Visual Board</h2>
       <div class="toolbar">
+        <button type="button" id="vbAddNoteBtn">+ Post It</button>
+        <button type="button" id="vbAddQuoteBtn">+ Citat</button>
+        <button type="button" id="vbAddStickerBtn">+ Kartica/Slika</button>
+        <button type="button" id="vbSaveBtn">Snimi</button>
+        <button type="button" id="vbClearBtn">Očisti ploču</button>
         <button type="button" class="shared-pdf-btn">Snimi kao PDF</button>
         <button type="button" class="shared-mail-btn">Pošalji mailom</button>
       </div>
-      <p>Ovdje dodajemo kartice/slike i raspored za Visual Board.</p>
+      <div id="vbBoard" class="vb-board"></div>
     </section>
 
     <section id="view-kanban" class="view board-view" data-export-pdf="true" data-mail-share="true">
