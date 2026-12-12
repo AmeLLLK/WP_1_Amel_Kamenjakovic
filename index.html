@@ -68,12 +68,29 @@
     </section>
 
     <section id="view-kanban" class="view board-view" data-export-pdf="true" data-mail-share="true">
-      <h2>Kanban Board</h2>
+      <h2>Kanban ploča</h2>
       <div class="toolbar">
+        <button type="button" id="addTaskBtn">Dodaj zadatak</button>
+        <button type="button" id="saveBoardBtn">Snimi</button>
+        <button type="button" id="clearBoardBtn">Očisti ploču</button>
         <button type="button" class="shared-pdf-btn">Snimi kao PDF</button>
         <button type="button" class="shared-mail-btn">Pošalji mailom</button>
       </div>
-      <p>Ovdje dodajemo kolone i zadatke za Kanban Board.</p>
+
+      <div class="kb-board" id="kbBoard">
+        <div class="kb-column" data-status="todo">
+          <h3>To Do</h3>
+          <div class="kb-task-list" data-status="todo"></div>
+        </div>
+        <div class="kb-column" data-status="progress">
+          <h3>In Progress</h3>
+          <div class="kb-task-list" data-status="progress"></div>
+        </div>
+        <div class="kb-column" data-status="done">
+          <h3>Done</h3>
+          <div class="kb-task-list" data-status="done"></div>
+        </div>
+      </div>
     </section>
 
     <section id="view-aquarium" class="view board-view" data-export-pdf="true" data-mail-share="true">
@@ -109,6 +126,29 @@
       <div class="modal-buttons">
         <button type="button" id="mailSendBtn">Pošalji</button>
         <button type="button" id="mailCancelBtn">Poništi</button>
+      </div>
+    </div>
+  </div>
+  <!-- Modal za dodavanje zadatka na Kanban ploču -->
+  <div id="taskModal" class="kb-modal hidden" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="kb-modal-content">
+      <h3 id="taskModalTitle">Dodaj zadatak</h3>
+      <input type="text" id="taskInput" placeholder="Vaš zadatak..." />
+      <div class="kb-modal-buttons">
+        <button type="button" id="modalAdd">Dodaj</button>
+        <button type="button" id="modalCancel">Poništi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal za potvrdu čišćenja Kanban ploče -->
+  <div id="clearModal" class="kb-modal hidden" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
+    <div class="kb-modal-content">
+      <h3 id="clearModalTitle">Očisti cijelu ploču?</h3>
+      <p>Ova se radnja ne može poništiti.</p>
+      <div class="kb-modal-buttons">
+        <button type="button" id="clearYes" class="kb-danger-btn">Očisti</button>
+        <button type="button" id="clearNo">Poništi</button>
       </div>
     </div>
   </div>

@@ -327,3 +327,178 @@ vbClearBtn?.addEventListener("click", () => {
     console.error("Greška pri učitavanju Visual Boarda:", err);
   }
 })();
+// --- Kanban Board logika ---
+const addTaskBtn = document.getElementById("addTaskBtn");
+const saveBoardBtn = document.getElementById("saveBoardBtn");
+const clearBoardBtn = document.getElementById("clearBoardBtn");
+
+const taskModal = document.getElementById("taskModal");
+const taskInput = document.getElementById("taskInput");
+const modalAdd = document.getElementById("modalAdd");
+const modalCancel = document.getElementById("modalCancel");
+
+const clearModal = document.getElementById("clearModal");
+const clearYes = document.getElementById("clearYes");
+const clearNo = document.getElementById("clearNo");
+
+const kbTaskLists = document.querySelectorAll(".kb-task-list");
+const KB_STORAGE_KEY = "ipi_kanban_board_v1";
+
+let draggedTask = null;
+
+function sacuvajKanbanStanje() {
+  const podaci = {
+    todo: [],
+    progress: [],
+    done: [],
+  };
+
+  kbTaskLists.forEach((lista) => {
+    const status = lista.dataset.status;
+    if (!podaci[status]) return;
+    lista.querySelectorAll(".kb-task").forEach((taskEl) => {
+      const tekst = taskEl.querySelector(".kb-task-text")?.textContent?.trim();
+      if (tekst) {
+        podaci[status].push(tekst);
+      }
+    });
+  });
+
+  localStorage.setItem(KB_STORAGE_KEY, JSON.stringify(podaci));
+}
+
+function napraviKanbanZadatak(tekst, kolonaStatus = "todo") {
+  const ciljnaLista = document.querySelector(`.kb-task-list[data-status="${kolonaStatus}"]`);
+  if (!ciljnaLista || !tekst.trim()) return;
+
+  const taskEl = document.createElement("div");
+  taskEl.className = "kb-task";
+  taskEl.draggable = true;
+
+  const tekstSpan = document.createElement("span");
+  tekstSpan.className = "kb-task-text";
+  tekstSpan.textContent = tekst.trim();
+
+  const delBtn = document.createElement("button");
+  delBtn.type = "button";
+  delBtn.className = "kb-task-delete";
+  delBtn.title = "Obriši zadatak";
+  delBtn.textContent = "×";
+  delBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    taskEl.remove();
+    sacuvajKanbanStanje();
+  });
+
+  taskEl.addEventListener("dragstart", () => {
+    draggedTask = taskEl;
+    taskEl.classList.add("dragging");
+  });
+
+  taskEl.addEventListener("dragend", () => {
+    taskEl.classList.remove("dragging");
+    draggedTask = null;
+    kbTaskLists.forEach((l) => l.classList.remove("drag-over"));
+    sacuvajKanbanStanje();
+  });
+
+  taskEl.appendChild(tekstSpan);
+  taskEl.appendChild(delBtn);
+  ciljnaLista.appendChild(taskEl);
+}
+
+kbTaskLists.forEach((lista) => {
+  lista.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    lista.classList.add("drag-over");
+  });
+
+  lista.addEventListener("dragleave", () => {
+    lista.classList.remove("drag-over");
+  });
+
+  lista.addEventListener("drop", (e) => {
+    e.preventDefault();
+    lista.classList.remove("drag-over");
+    if (draggedTask) {
+      lista.appendChild(draggedTask);
+      sacuvajKanbanStanje();
+    }
+  });
+});
+
+addTaskBtn?.addEventListener("click", () => {
+  if (!taskModal || !taskInput) return;
+  taskInput.value = "";
+  taskModal.classList.remove("hidden");
+  taskInput.focus();
+});
+
+modalCancel?.addEventListener("click", () => {
+  taskModal?.classList.add("hidden");
+});
+
+function potvrdiNoviZadatak() {
+  if (!taskInput) return;
+  const tekst = taskInput.value.trim();
+  if (!tekst) {
+    alert("Unesite naziv zadatka.");
+    taskInput.focus();
+    return;
+  }
+  napraviKanbanZadatak(tekst, "todo");
+  sacuvajKanbanStanje();
+  taskModal?.classList.add("hidden");
+}
+
+modalAdd?.addEventListener("click", potvrdiNoviZadatak);
+
+taskInput?.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    potvrdiNoviZadatak();
+  }
+});
+
+saveBoardBtn?.addEventListener("click", () => {
+  sacuvajKanbanStanje();
+  alert("Kanban ploča je sačuvana.");
+});
+
+clearBoardBtn?.addEventListener("click", () => {
+  clearModal?.classList.remove("hidden");
+});
+
+clearNo?.addEventListener("click", () => {
+  clearModal?.classList.add("hidden");
+});
+
+clearYes?.addEventListener("click", () => {
+  kbTaskLists.forEach((lista) => {
+    lista.innerHTML = "";
+  });
+  localStorage.removeItem(KB_STORAGE_KEY);
+  clearModal?.classList.add("hidden");
+});
+
+(function ucitajKanbanIzStorage() {
+  const sacuvano = localStorage.getItem(KB_STORAGE_KEY);
+  if (sacuvano) {
+    try {
+      const podaci = JSON.parse(sacuvano);
+      ["todo", "progress", "done"].forEach((status) => {
+        if (Array.isArray(podaci[status])) {
+          podaci[status].forEach((tekst) => napraviKanbanZadatak(tekst, status));
+        }
+      });
+      return;
+    } catch (err) {
+      console.error("Greška pri učitavanju Kanban ploče:", err);
+    }
+  }
+
+  // Početni primjeri zadataka pri prvom otvaranju
+  napraviKanbanZadatak("Završiti Kanban ploču", "todo");
+  napraviKanbanZadatak("Pripremiti README i GitHub push", "progress");
+  napraviKanbanZadatak("Postaviti Whiteboard i Visual Board", "done");
+})();
