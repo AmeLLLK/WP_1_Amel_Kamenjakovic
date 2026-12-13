@@ -502,3 +502,195 @@ clearYes?.addEventListener("click", () => {
   napraviKanbanZadatak("Pripremiti README i GitHub push", "progress");
   napraviKanbanZadatak("Postaviti Whiteboard i Visual Board", "done");
 })();
+// --- Akvarijum logika ---
+const aqTank = document.getElementById("aqTank");
+const aqWaterOverlay = document.getElementById("aqWaterOverlay");
+const aqAddFishBtn = document.getElementById("aqAddFishBtn");
+const aqAddPlantBtn = document.getElementById("aqAddPlantBtn");
+const aqAddBubbleBtn = document.getElementById("aqAddBubbleBtn");
+const aqWaterColor = document.getElementById("aqWaterColor");
+const aqSaveBtn = document.getElementById("aqSaveBtn");
+const aqPngBtn = document.getElementById("aqPngBtn");
+const aqClearBtn = document.getElementById("aqClearBtn");
+
+const AQ_STORAGE_KEY = "ipi_aquarium_v1";
+const aqRibe = ["🐠", "🐡", "🐟", "🦈", "🐬"];
+const aqBiljke = ["🌿", "🪸", "🪨", "🌱"];
+const aqMjehurici = ["🫧", "💧"];
+
+let aqFishIdx = 0;
+let aqPlantIdx = 0;
+let aqBubbleIdx = 0;
+let aqAktivniElement = null;
+let aqOffsetX = 0;
+let aqOffsetY = 0;
+
+function napraviAqElement({ ikona, naziv = "", x = 60, y = 70 }) {
+  if (!aqTank) return;
+
+  const el = document.createElement("div");
+  el.className = "aq-item";
+  el.dataset.ikona = ikona;
+  el.dataset.naziv = naziv;
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+
+  const ikonaSpan = document.createElement("span");
+  ikonaSpan.textContent = ikona;
+  el.appendChild(ikonaSpan);
+
+  if (naziv) {
+    const nazivSpan = document.createElement("span");
+    nazivSpan.className = "aq-label";
+    nazivSpan.textContent = naziv;
+    el.appendChild(nazivSpan);
+  }
+
+  const delBtn = document.createElement("button");
+  delBtn.type = "button";
+  delBtn.className = "aq-delete";
+  delBtn.title = "Ukloni";
+  delBtn.textContent = "×";
+  delBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    el.remove();
+  });
+  el.appendChild(delBtn);
+
+  el.addEventListener("mousedown", (e) => {
+    if (e.target === delBtn) return;
+    aqAktivniElement = el;
+    const rect = el.getBoundingClientRect();
+    aqOffsetX = e.clientX - rect.left;
+    aqOffsetY = e.clientY - rect.top;
+  });
+
+  aqTank.appendChild(el);
+}
+
+document.addEventListener("mousemove", (e) => {
+  if (!aqAktivniElement || !aqTank) return;
+  const tankRect = aqTank.getBoundingClientRect();
+  const maxX = Math.max(0, aqTank.clientWidth - aqAktivniElement.offsetWidth);
+  const maxY = Math.max(0, aqTank.clientHeight - aqAktivniElement.offsetHeight - 20);
+
+  let noviX = e.clientX - tankRect.left - aqOffsetX;
+  let noviY = e.clientY - tankRect.top - aqOffsetY;
+
+  noviX = Math.max(0, Math.min(noviX, maxX));
+  noviY = Math.max(0, Math.min(noviY, maxY));
+
+  aqAktivniElement.style.left = `${noviX}px`;
+  aqAktivniElement.style.top = `${noviY}px`;
+});
+
+document.addEventListener("mouseup", () => {
+  aqAktivniElement = null;
+});
+
+aqAddFishBtn?.addEventListener("click", () => {
+  const izabranaRiba = document.getElementById("aqFishSelect")?.value;
+  const ikona = izabranaRiba || aqRibe[aqFishIdx % aqRibe.length];
+  aqFishIdx++;
+  napraviAqElement({
+    ikona,
+    naziv: `Ribica ${aqFishIdx}`,
+    x: 40 + ((aqFishIdx * 48) % 260),
+    y: 45 + ((aqFishIdx * 34) % 180),
+  });
+});
+aqAddPlantBtn?.addEventListener("click", () => {
+  const ikona = aqBiljke[aqPlantIdx % aqBiljke.length];
+  aqPlantIdx++;
+  napraviAqElement({
+    ikona,
+    naziv: aqPlantIdx % 2 === 0 ? "Koralj" : "Alga",
+    x: 50 + ((aqPlantIdx * 65) % 300),
+    y: 230 + ((aqPlantIdx * 15) % 70),
+  });
+});
+
+aqAddBubbleBtn?.addEventListener("click", () => {
+  const ikona = aqMjehurici[aqBubbleIdx % aqMjehurici.length];
+  aqBubbleIdx++;
+  napraviAqElement({
+    ikona,
+    naziv: "",
+    x: 90 + ((aqBubbleIdx * 42) % 320),
+    y: 30 + ((aqBubbleIdx * 28) % 140),
+  });
+});
+
+aqWaterColor?.addEventListener("change", () => {
+  if (aqWaterOverlay) {
+    aqWaterOverlay.style.background = aqWaterColor.value;
+  }
+});
+
+aqSaveBtn?.addEventListener("click", () => {
+  if (!aqTank) return;
+  const tankRect = aqTank.getBoundingClientRect();
+  const stavke = Array.from(aqTank.querySelectorAll(".aq-item")).map((el) => {
+    const rect = el.getBoundingClientRect();
+    return {
+      ikona: el.dataset.ikona || "🐠",
+      naziv: el.dataset.naziv || "",
+      x: Math.round(rect.left - tankRect.left),
+      y: Math.round(rect.top - tankRect.top),
+    };
+  });
+
+  localStorage.setItem(
+    AQ_STORAGE_KEY,
+    JSON.stringify({
+      bojaVode: aqWaterColor?.value || "rgba(14, 165, 233, 0.28)",
+      stavke,
+    })
+  );
+  alert("Stanje akvarijuma je sačuvano.");
+});
+
+aqPngBtn?.addEventListener("click", async () => {
+  if (!aqTank || !window.html2canvas) {
+    alert("PNG izvoz nije dostupan u ovom trenutku.");
+    return;
+  }
+  const platno = await window.html2canvas(aqTank);
+  const a = document.createElement("a");
+  a.href = platno.toDataURL("image/png");
+  a.download = "akvarijum.png";
+  a.click();
+});
+
+aqClearBtn?.addEventListener("click", () => {
+  if (!aqTank) return;
+  aqTank.querySelectorAll(".aq-item").forEach((el) => el.remove());
+  localStorage.removeItem(AQ_STORAGE_KEY);
+});
+
+(function ucitajAqIzStorage() {
+  const sacuvano = localStorage.getItem(AQ_STORAGE_KEY);
+  if (!aqTank) return;
+
+  if (sacuvano) {
+    try {
+      const podaci = JSON.parse(sacuvano);
+      if (podaci.bojaVode && aqWaterColor && aqWaterOverlay) {
+        aqWaterColor.value = podaci.bojaVode;
+        aqWaterOverlay.style.background = podaci.bojaVode;
+      }
+      if (Array.isArray(podaci.stavke)) {
+        podaci.stavke.forEach((stavka) => napraviAqElement(stavka));
+        return;
+      }
+    } catch (err) {
+      console.error("Greška pri učitavanju akvarijuma:", err);
+    }
+  }
+
+  // Početni izgled akvarijuma pri prvom otvaranju
+  napraviAqElement({ ikona: "🐠", naziv: "Nemo", x: 90, y: 80 });
+  napraviAqElement({ ikona: "🐡", naziv: "Napuh", x: 240, y: 120 });
+  napraviAqElement({ ikona: "🌿", naziv: "Alga", x: 70, y: 265 });
+  napraviAqElement({ ikona: "🪸", naziv: "Koralj", x: 310, y: 270 });
+})();

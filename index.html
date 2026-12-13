@@ -96,10 +96,38 @@
     <section id="view-aquarium" class="view board-view" data-export-pdf="true" data-mail-share="true">
       <h2>Akvarijum</h2>
       <div class="toolbar">
+        <button type="button" id="aqAddFishBtn">+ Ribica</button>
+        <button type="button" id="aqAddPlantBtn">+ Biljka/Dekoracija</button>
+        <button type="button" id="aqAddBubbleBtn">+ Mjehurići</button>
+
+        <label for="aqFishSelect">Vrsta ribe:</label>
+        <select id="aqFishSelect">
+          <option value="🐠">Tropska ribica 🐠</option>
+          <option value="🐡">Napuh 🐡</option>
+          <option value="🐟">Plava riba 🐟</option>
+          <option value="🦈">Ajkula 🦈</option>
+          <option value="🐬">Delfin 🐬</option>
+        </select>
+
+        <label for="aqWaterColor">Boja vode:</label>
+        <select id="aqWaterColor">
+          <option value="rgba(14, 165, 233, 0.28)">Bistra plava</option>
+          <option value="rgba(20, 184, 166, 0.34)">Tirkizna</option>
+          <option value="rgba(30, 64, 175, 0.38)">Duboka morska</option>
+          <option value="rgba(132, 204, 22, 0.24)">Svježa zelena</option>
+        </select>
+
+        <button type="button" id="aqSaveBtn">Snimi</button>
+        <button type="button" id="aqPngBtn">Snimi kao PNG</button>
+        <button type="button" id="aqClearBtn">Isprazni</button>
         <button type="button" class="shared-pdf-btn">Snimi kao PDF</button>
         <button type="button" class="shared-mail-btn">Pošalji mailom</button>
       </div>
-      <p>Ovdje pravimo interaktivni akvarijum (ribe, biljke/dekoracije, pijesak, drag & drop, boja vode, PNG).</p>
+
+      <div id="aqTank" class="aq-tank">
+        <div id="aqWaterOverlay" class="aq-water-overlay"></div>
+        <div class="aq-sand"></div>
+      </div>
     </section>
 
     <section id="view-bingo" class="view">
