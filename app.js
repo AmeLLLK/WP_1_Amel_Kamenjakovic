@@ -824,3 +824,117 @@ bingoResetBtn?.addEventListener("click", () => {
   localStorage.removeItem(BINGO_STORAGE_KEY);
   provjeriBingoPobjedu();
 });
+
+
+// --- Student Quiz logika ---
+const quizForm = document.getElementById("quizForm");
+const quizCheckBtn = document.getElementById("quizCheckBtn");
+const quizResetBtn = document.getElementById("quizResetBtn");
+const quizResultBox = document.getElementById("quizResultBox");
+const QUIZ_STORAGE_KEY = "ipi_quiz_v1";
+
+const QUIZ_ANSWERS = {
+  q1: ["a"],
+  q2: ["ul", "ol", "li"],
+  q3: ["img"],
+  q4: ["href", "src", "alt"],
+  q5: ["href_attr"],
+};
+
+function ocistiVizuelneOznakeKviza() {
+  if (!quizForm) return;
+  quizForm.querySelectorAll(".quiz-question").forEach((card) => {
+    card.classList.remove("correct", "incorrect");
+  });
+}
+
+function sacuvajStanjeKviza(bodovi, ukupno) {
+  if (!quizForm) return;
+  const odgovori = {};
+  Object.keys(QUIZ_ANSWERS).forEach((qName) => {
+    const oznaceni = Array.from(
+      quizForm.querySelectorAll(`input[name="${qName}"]:checked`)
+    ).map((el) => el.value);
+    odgovori[qName] = oznaceni;
+  });
+
+  localStorage.setItem(
+    QUIZ_STORAGE_KEY,
+    JSON.stringify({ odgovori, bodovi, ukupno })
+  );
+}
+
+function provjeriKviz(sacuvaj = true) {
+  if (!quizForm || !quizResultBox) return;
+  ocistiVizuelneOznakeKviza();
+
+  let bodovi = 0;
+  const pitanja = Object.keys(QUIZ_ANSWERS);
+
+  pitanja.forEach((qName) => {
+    const tacni = [...QUIZ_ANSWERS[qName]].sort();
+    const izabrani = Array.from(
+      quizForm.querySelectorAll(`input[name="${qName}"]:checked`)
+    )
+      .map((el) => el.value)
+      .sort();
+
+    const kartica = quizForm.querySelector(`.quiz-question[data-question="${qName}"]`);
+    const jeTacno =
+      tacni.length === izabrani.length &&
+      tacni.every((val, idx) => val === izabrani[idx]);
+
+    if (jeTacno) {
+      bodovi += 1;
+      kartica?.classList.add("correct");
+    } else {
+      kartica?.classList.add("incorrect");
+    }
+  });
+
+  quizResultBox.textContent = `Rezultat: ${bodovi} / ${pitanja.length} tačnih pitanja.`;
+  quizResultBox.classList.remove("hidden");
+
+  if (sacuvaj) {
+    sacuvajStanjeKviza(bodovi, pitanja.length);
+  }
+}
+
+quizCheckBtn?.addEventListener("click", () => {
+  provjeriKviz(true);
+});
+
+quizResetBtn?.addEventListener("click", () => {
+  if (!quizForm) return;
+  quizForm.reset();
+  ocistiVizuelneOznakeKviza();
+  localStorage.removeItem(QUIZ_STORAGE_KEY);
+  if (quizResultBox) {
+    quizResultBox.textContent = "";
+    quizResultBox.classList.add("hidden");
+  }
+});
+
+if (quizForm) {
+  const sacuvanoKviza = localStorage.getItem(QUIZ_STORAGE_KEY);
+  if (sacuvanoKviza) {
+    try {
+      const podaci = JSON.parse(sacuvanoKviza);
+      if (podaci.odgovori) {
+        Object.entries(podaci.odgovori).forEach(([qName, vrijednosti]) => {
+          vrijednosti.forEach((val) => {
+            const input = quizForm.querySelector(
+              `input[name="${qName}"][value="${val}"]`
+            );
+            if (input) input.checked = true;
+          });
+        });
+      }
+      if (typeof podaci.bodovi === "number" && typeof podaci.ukupno === "number") {
+        provjeriKviz(false);
+      }
+    } catch (err) {
+      console.error("Greška pri učitavanju kviza:", err);
+    }
+  }
+}

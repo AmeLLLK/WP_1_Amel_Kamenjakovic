@@ -208,11 +208,117 @@
     </section>
 
 
-    <section id="view-quiz" class="view">
-      <h2>Kviz</h2>
-      <p>Modul Kviz (dodajemo nakon glavnih tabli i akvarijuma).</p>
+    <section id="view-quiz" class="view board-view" data-export-pdf="true" data-mail-share="true">
+      <h2>KVIZ</h2>
+      <p class="quiz-subtitle">
+        Dobrodošli u studentski kviz! Testirajte svoje znanje o HTML-u i osnovama weba.
+        Odaberite tačan odgovor(e) za svako pitanje. Neki mogu imati više tačnih opcija!
+      </p>
+
+      <div class="toolbar">
+        <button type="button" id="quizResetBtn">Resetuj kviz</button>
+        <button type="button" class="shared-pdf-btn">Preuzmi kao PDF</button>
+        <button type="button" class="shared-mail-btn">Pošalji mailom</button>
+      </div>
+
+      <form id="quizForm" class="quiz-form">
+        <div class="quiz-question" data-question="q1">
+          <h3>1. Šta je skraćenica HTML?</h3>
+          <label class="quiz-option">
+            <input type="radio" name="q1" value="a" />
+            <span class="quiz-code">Hyper Text Markup Language</span>
+          </label>
+          <label class="quiz-option">
+            <input type="radio" name="q1" value="b" />
+            <span class="quiz-code">High Text Markdown Language</span>
+          </label>
+          <label class="quiz-option">
+            <input type="radio" name="q1" value="c" />
+            <span class="quiz-code">Hyper Text Makeup Language</span>
+          </label>
+        </div>
+
+        <div class="quiz-question" data-question="q2">
+          <h3>2. Koje se oznake koriste za izradu popisa u HTML-u?</h3>
+          <label class="quiz-option">
+            <input type="checkbox" name="q2" value="ul" />
+            <code class="quiz-code">&lt;ul&gt;</code>
+          </label>
+          <label class="quiz-option">
+            <input type="checkbox" name="q2" value="ol" />
+            <code class="quiz-code">&lt;ol&gt;</code>
+          </label>
+          <label class="quiz-option">
+            <input type="checkbox" name="q2" value="li" />
+            <code class="quiz-code">&lt;li&gt;</code>
+          </label>
+          <label class="quiz-option">
+            <input type="checkbox" name="q2" value="br" />
+            <code class="quiz-code">&lt;br&gt;</code>
+          </label>
+        </div>
+
+        <div class="quiz-question" data-question="q3">
+          <h3>3. Koja se oznaka koristi za umetanje slike?</h3>
+          <label class="quiz-option">
+            <input type="radio" name="q3" value="image" />
+            <code class="quiz-code">&lt;image&gt;</code>
+          </label>
+          <label class="quiz-option">
+            <input type="radio" name="q3" value="img" />
+            <code class="quiz-code">&lt;img&gt;</code>
+          </label>
+          <label class="quiz-option">
+            <input type="radio" name="q3" value="src" />
+            <code class="quiz-code">&lt;src&gt;</code>
+          </label>
+        </div>
+
+        <div class="quiz-question" data-question="q4">
+          <h3>4. Koji od sljedećih su valjani HTML atributi?</h3>
+          <label class="quiz-option">
+            <input type="checkbox" name="q4" value="href" />
+            <code class="quiz-code">href</code>
+          </label>
+          <label class="quiz-option">
+            <input type="checkbox" name="q4" value="src" />
+            <code class="quiz-code">src</code>
+          </label>
+          <label class="quiz-option">
+            <input type="checkbox" name="q4" value="bold" />
+            <code class="quiz-code">bold</code>
+          </label>
+          <label class="quiz-option">
+            <input type="checkbox" name="q4" value="alt" />
+            <code class="quiz-code">alt</code>
+          </label>
+        </div>
+
+        <div class="quiz-question" data-question="q5">
+          <h3>5. Koji je ispravan način za stvaranje linkova u HTML-u?</h3>
+          <label class="quiz-option">
+            <input type="radio" name="q5" value="url_attr" />
+            <code class="quiz-code">&lt;a url="example.com"&gt;Click&lt;/a&gt;</code>
+          </label>
+          <label class="quiz-option">
+            <input type="radio" name="q5" value="href_attr" />
+            <code class="quiz-code">&lt;a href="example.com"&gt;Click&lt;/a&gt;</code>
+          </label>
+          <label class="quiz-option">
+            <input type="radio" name="q5" value="link_tag" />
+            <code class="quiz-code">&lt;link&gt;Click&lt;/link&gt;</code>
+          </label>
+        </div>
+
+        <div class="quiz-actions">
+          <button type="button" id="quizCheckBtn" class="quiz-submit-btn">Provjerite odgovore</button>
+        </div>
+      </form>
+
+      <div id="quizResultBox" class="quiz-result hidden" role="status"></div>
     </section>
-  </main>
+
+
 
   <footer class="site-footer">
     Web programiranje — IPI Akademija Tuzla
