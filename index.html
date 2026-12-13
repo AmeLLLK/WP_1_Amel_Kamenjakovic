@@ -103,7 +103,7 @@
         <label for="aqFishSelect">Vrsta ribe:</label>
         <select id="aqFishSelect">
           <option value="🐠">Tropska ribica 🐠</option>
-          <option value="🐡">Napuh 🐡</option>
+          <option value="🐡">Napuhača 🐡</option>
           <option value="🐟">Plava riba 🐟</option>
           <option value="🦈">Ajkula 🦈</option>
           <option value="🐬">Delfin 🐬</option>
@@ -130,10 +130,83 @@
       </div>
     </section>
 
-    <section id="view-bingo" class="view">
-      <h2>Bingo</h2>
-      <p>Modul Bingo (dodajemo nakon glavnih tabli i akvarijuma).</p>
+   <section id="view-bingo" class="view board-view" data-export-pdf="true" data-mail-share="true">
+      <h2>Bingo Challenge</h2>
+      <p class="bingo-subtitle">
+        Pronađi nekoga ko odgovara opisu u polju, klikni na polje i upiši inicijale kolege.
+        Skupi 5 potpisa zaredom (vodoravno, uspravno ili dijagonalno) — <strong>BINGO!</strong>
+      </p>
+
+      <div class="toolbar">
+        <button type="button" id="bingoResetBtn">Nova igra / Očisti</button>
+        <button type="button" class="shared-pdf-btn">Preuzmi kao PDF</button>
+        <button type="button" class="shared-mail-btn">Pošalji mailom</button>
+      </div>
+
+      <div id="bingoStatusBanner" class="bingo-banner hidden" role="status">
+        🎉 BINGO! Skupili ste 5 polja zaredom!
+      </div>
+
+      <div class="bingo-table-wrap">
+        <table class="bingo-table" id="bingoTable">
+          <thead>
+            <tr>
+              <th>B</th>
+              <th>I</th>
+              <th>N</th>
+              <th>G</th>
+              <th>O</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-cell="0">Putovao je van zemlje.</td>
+              <td data-cell="1">Letio je avionom.</td>
+              <td data-cell="2">Ima više od troje braće i sestara.</td>
+              <td data-cell="3">Ima pet ili više kućnih ljubimaca.</td>
+              <td data-cell="4">Voli jesti kisele krastavce.</td>
+            </tr>
+            <tr>
+              <td data-cell="5">Igra košarku.</td>
+              <td data-cell="6">Voli Disney-eve crtane filmove.</td>
+              <td data-cell="7">Voli crtati.</td>
+              <td data-cell="8">Voli HTML.</td>
+              <td data-cell="9">Zna roniti.</td>
+            </tr>
+            <tr>
+              <td data-cell="10">Omiljena boja je narančasta.</td>
+              <td data-cell="11">Ne voli plažu.</td>
+              <td data-cell="12" class="bingo-free marked">SLOBODAN PROSTOR</td>
+              <td data-cell="13">Dobar je u matematici.</td>
+              <td data-cell="14">Nema kućne ljubimce.</td>
+            </tr>
+            <tr>
+              <td data-cell="15">Ne voli čokoladu.</td>
+              <td data-cell="16">Slavi rođendan u oktobru.</td>
+              <td data-cell="17">Boji se pauka.</td>
+              <td data-cell="18">Voli jesti sir.</td>
+              <td data-cell="19">Voli peći kolačiće.</td>
+            </tr>
+            <tr>
+              <td data-cell="20">Igra online igre.</td>
+              <td data-cell="21">Svira instrument.</td>
+              <td data-cell="22">Ne voli pizzu.</td>
+              <td data-cell="23">Alergičan je na mačke ili pse.</td>
+              <td data-cell="24">Voli pjevati.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bingo-rules">
+        <p><strong>Pravila igre:</strong></p>
+        <ul>
+          <li>Skupi 5 potpisa zaredom — <strong>BINGO!</strong></li>
+          <li>Svaka osoba može staviti inicijale na vaš papir najviše <strong>dva puta</strong>.</li>
+        </ul>
+      </div>
     </section>
+
 
     <section id="view-quiz" class="view">
       <h2>Kviz</h2>

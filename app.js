@@ -690,7 +690,137 @@ aqClearBtn?.addEventListener("click", () => {
 
   // Početni izgled akvarijuma pri prvom otvaranju
   napraviAqElement({ ikona: "🐠", naziv: "Nemo", x: 90, y: 80 });
-  napraviAqElement({ ikona: "🐡", naziv: "Napuh", x: 240, y: 120 });
+  napraviAqElement({ ikona: "🐡", naziv: "Napuhača", x: 240, y: 120 });
   napraviAqElement({ ikona: "🌿", naziv: "Alga", x: 70, y: 265 });
   napraviAqElement({ ikona: "🪸", naziv: "Koralj", x: 310, y: 270 });
 })();
+
+
+// --- Bingo Challenge logika ---
+const bingoTable = document.getElementById("bingoTable");
+const bingoResetBtn = document.getElementById("bingoResetBtn");
+const bingoStatusBanner = document.getElementById("bingoStatusBanner");
+const BINGO_STORAGE_KEY = "ipi_bingo_v1";
+
+const BINGO_WIN_LINES = [
+  // Redovi
+  [0, 1, 2, 3, 4],
+  [5, 6, 7, 8, 9],
+  [10, 11, 12, 13, 14],
+  [15, 16, 17, 18, 19],
+  [20, 21, 22, 23, 24],
+  // Kolone
+  [0, 5, 10, 15, 20],
+  [1, 6, 11, 16, 21],
+  [2, 7, 12, 17, 22],
+  [3, 8, 13, 18, 23],
+  [4, 9, 14, 19, 24],
+  // Dijagonale
+  [0, 6, 12, 18, 24],
+  [4, 8, 12, 16, 20],
+];
+
+function provjeriBingoPobjedu() {
+  if (!bingoTable || !bingoStatusBanner) return;
+  const celije = Array.from(bingoTable.querySelectorAll("td"));
+  const imaBingo = BINGO_WIN_LINES.some((linija) =>
+    linija.every((idx) => celije[idx]?.classList.contains("marked"))
+  );
+  bingoStatusBanner.classList.toggle("hidden", !imaBingo);
+}
+
+function sacuvajBingoStanje() {
+  if (!bingoTable) return;
+  const stanje = {};
+  bingoTable.querySelectorAll("td").forEach((td) => {
+    const idx = td.dataset.cell;
+    if (td.classList.contains("bingo-free")) return;
+    if (td.classList.contains("marked")) {
+      stanje[idx] = td.dataset.initials || "✓";
+    }
+  });
+  localStorage.setItem(BINGO_STORAGE_KEY, JSON.stringify(stanje));
+}
+
+function oznaciBingoCeliju(td, inicijali) {
+  td.classList.add("marked");
+  td.dataset.initials = inicijali;
+
+  let badge = td.querySelector(".bingo-initials");
+  if (!badge) {
+    badge = document.createElement("span");
+    badge.className = "bingo-initials";
+    td.appendChild(badge);
+  }
+  badge.textContent = `Potpis: ${inicijali}`;
+}
+
+function ocistiBingoCeliju(td) {
+  td.classList.remove("marked");
+  delete td.dataset.initials;
+  td.querySelector(".bingo-initials")?.remove();
+}
+
+if (bingoTable) {
+  const celije = bingoTable.querySelectorAll("td");
+
+  celije.forEach((td) => {
+    td.addEventListener("click", () => {
+      if (td.classList.contains("bingo-free")) return;
+
+      if (td.classList.contains("marked")) {
+        ocistiBingoCeliju(td);
+        sacuvajBingoStanje();
+        provjeriBingoPobjedu();
+        return;
+      }
+
+      const unos = prompt("Unesite inicijale kolege (najviše 2 puta ista osoba):", "");
+      if (unos === null) return;
+      const inicijali = (unos.trim() || "✓").toUpperCase();
+
+      // Provjera pravila: ista osoba najviše 2 puta na kartici
+      if (inicijali !== "✓") {
+        const brojPonavljanja = Array.from(celije).filter(
+          (c) => (c.dataset.initials || "").toUpperCase() === inicijali
+        ).length;
+        if (brojPonavljanja >= 2) {
+          alert(`Osoba sa inicijalima "${inicijali}" je već upisana 2 puta na ovu Bingo karticu.`);
+          return;
+        }
+      }
+
+      oznaciBingoCeliju(td, inicijali);
+      sacuvajBingoStanje();
+      provjeriBingoPobjedu();
+    });
+  });
+
+  // Učitaj sačuvano stanje iz localStorage
+  const sacuvano = localStorage.getItem(BINGO_STORAGE_KEY);
+  if (sacuvano) {
+    try {
+      const stanje = JSON.parse(sacuvano);
+      Object.entries(stanje).forEach(([idx, inicijali]) => {
+        const td = bingoTable.querySelector(`td[data-cell="${idx}"]`);
+        if (td && !td.classList.contains("bingo-free")) {
+          oznaciBingoCeliju(td, inicijali);
+        }
+      });
+      provjeriBingoPobjedu();
+    } catch (err) {
+      console.error("Greška pri učitavanju Bingo stanja:", err);
+    }
+  }
+}
+
+bingoResetBtn?.addEventListener("click", () => {
+  if (!bingoTable) return;
+  bingoTable.querySelectorAll("td").forEach((td) => {
+    if (!td.classList.contains("bingo-free")) {
+      ocistiBingoCeliju(td);
+    }
+  });
+  localStorage.removeItem(BINGO_STORAGE_KEY);
+  provjeriBingoPobjedu();
+});

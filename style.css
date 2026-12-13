@@ -487,3 +487,111 @@ button:hover {
   background: rgba(153, 27, 27, 0.15);
   border-radius: 50%;
 }
+
+/* --- Bingo Challenge stilovi --- */
+.bingo-subtitle {
+  margin: 0 0 12px;
+  color: #334155;
+  font-size: 0.96rem;
+}
+
+.bingo-banner {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #dcfce7;
+  border: 2px solid #16a34a;
+  color: #14532d;
+  font-weight: 700;
+  text-align: center;
+  font-size: 1.05rem;
+}
+
+.bingo-banner.hidden {
+  display: none;
+}
+
+.bingo-table-wrap {
+  overflow-x: auto;
+  margin-top: 10px;
+}
+
+.bingo-table {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  border-collapse: collapse;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+}
+
+.bingo-table th {
+  background: #1e3a5f;
+  color: #ffffff;
+  font-size: 1.3rem;
+  letter-spacing: 2px;
+  padding: 12px 8px;
+  border: 2px solid #1e3a5f;
+}
+
+.bingo-table td {
+  width: 20%;
+  height: 92px;
+  padding: 10px 8px;
+  border: 2px solid #94a3b8;
+  text-align: center;
+  vertical-align: middle;
+  font-size: 0.9rem;
+  color: #0f172a;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  user-select: none;
+}
+
+.bingo-table td:hover {
+  background: #f1f5f9;
+}
+
+.bingo-table td.marked {
+  background: #fef08a;
+  border-color: #ca8a04;
+  font-weight: 600;
+}
+
+.bingo-table td.bingo-free {
+  background: #dbeafe;
+  border-color: #2563eb;
+  color: #1e3a8a;
+  font-weight: 700;
+  cursor: default;
+}
+
+.bingo-initials {
+  display: block;
+  margin-top: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #1e3a5f;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.bingo-rules {
+  max-width: 780px;
+  margin: 16px auto 0;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border-left: 4px solid #1e3a5f;
+  border-radius: 6px;
+  color: #334155;
+}
+
+.bingo-rules p {
+  margin: 0 0 6px;
+}
+
+.bingo-rules ul {
+  margin: 0;
+  padding-left: 20px;
+}
