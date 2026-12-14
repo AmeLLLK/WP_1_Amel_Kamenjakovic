@@ -271,7 +271,7 @@ button:hover {
   background: rgba(153, 27, 27, 0.12);
   color: #7f1d1d;
 }
-/* --- Kanban Board stilovi --- */
+/* --- Kanban Board stilovi  --- */
 .kb-board {
   display: flex;
   gap: 18px;
@@ -282,40 +282,45 @@ button:hover {
 .kb-column {
   flex: 1;
   min-width: 220px;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
+  background: var(--accent-sage-soft, #E9EFE3);
+  border: 1.5px solid var(--accent-sage, #9CAF88);
   border-radius: 10px;
   padding: 12px;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 3px 10px rgba(29, 38, 27, 0.08);
 }
 
 .kb-column h3 {
   margin: 0 0 10px;
-  padding-bottom: 8px;
-  border-bottom: 2px solid #e2e8f0;
-  color: #1e3a5f;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--accent-sage, #9CAF88);
+  border-bottom: none;
+  color: var(--text-main, #1D261B);
   font-size: 1.05rem;
 }
 
 .kb-task-list {
   min-height: 220px;
-  padding: 4px;
+  padding: 6px;
   border-radius: 8px;
   transition: background 0.15s ease;
 }
 
 .kb-task-list.drag-over {
-  background: #e0f2fe;
+  background: rgba(156, 175, 136, 0.35);
+  outline: 1.5px dashed var(--accent-sage-hover, #899E74);
 }
 
 .kb-task {
   position: relative;
-  background: #fff7a8;
-  color: #0f172a;
+  background: var(--surface, #FFFFFF);
+  color: var(--text-main, #1D261B);
+  border: 1px solid var(--border, #D5DDD0);
+  border-left: 4px solid var(--accent-sage-hover, #899E74);
   padding: 10px 28px 10px 12px;
   margin-bottom: 10px;
   border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 6px rgba(29, 38, 27, 0.08);
   cursor: grab;
   user-select: none;
   font-weight: 600;
@@ -327,8 +332,8 @@ button:hover {
 }
 
 .kb-task.dragging {
-  opacity: 0.5;
-  transform: scale(1.03);
+  opacity: 0.55;
+  transform: scale(1.02);
 }
 
 .kb-task-delete {
@@ -356,7 +361,7 @@ button:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(29, 38, 27, 0.5);
 }
 
 .kb-modal.hidden {
@@ -364,21 +369,22 @@ button:hover {
 }
 
 .kb-modal-content {
-  background: #ffffff;
+  background: var(--surface, #FFFFFF);
+  border: 1.5px solid var(--border, #D5DDD0);
   width: min(360px, 92vw);
   padding: 22px;
   border-radius: 12px;
   text-align: center;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 10px 25px rgba(29, 38, 27, 0.2);
 }
 
 .kb-modal-content h3 {
   margin-top: 0;
-  color: #1e3a5f;
+  color: var(--text-main, #1D261B);
 }
 
 .kb-modal-content p {
-  color: #475569;
+  color: var(--text-muted, #4A5548);
   margin-top: 8px;
 }
 
@@ -387,9 +393,11 @@ button:hover {
   box-sizing: border-box;
   padding: 10px 12px;
   margin-top: 10px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border, #D5DDD0);
   border-radius: 6px;
   font-size: 0.95rem;
+  background: var(--bg-page, #F7F5EF);
+  color: var(--text-main, #1D261B);
 }
 
 .kb-modal-buttons {
